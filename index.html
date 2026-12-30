@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SIM Fund Tracker</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23257de0'/><path d='M7 22l6-6 4 4 8-9' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#/">
+        <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="var(--accent)"/><path d="M7 22l6-6 4 4 8-9" stroke="white" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span id="site-title">SIM Fund Tracker</span>
+      </a>
+      <nav class="tabs" aria-label="Views">
+        <a href="#/" data-route="portfolio">Portfolio</a>
+        <a href="#/sectors" data-route="sectors">Sectors</a>
+        <a href="#/news" data-route="news">News</a>
+        <a href="#/notes" data-route="notes">Notes</a>
+        <a href="#/alerts" data-route="alerts">Alerts <span id="alert-badge" class="badge" hidden></span></a>
+      </nav>
+      <div class="viewer">
+        <label for="member-select">Viewing</label>
+        <select id="member-select"></select>
+        <button id="copy-link" class="btn ghost small" title="Copy a link that opens this view">Copy my link</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="banner" class="banner" hidden></div>
+
+  <main id="app" class="container" aria-live="polite">
+    <div class="loading">Loading prices…</div>
+  </main>
+
+  <footer class="container footer">
+    <span id="updated"></span>
+    <span>Prices from Yahoo Finance, refreshed every 30 min while markets are open and can lag by up to 15 min. For class use only, not investment advice.</span>
+  </footer>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+  <div id="tooltip" class="tooltip" hidden></div>
+
+  <script src="assets/config.js"></script>
+  <script type="module" src="assets/app.js"></script>
+</body>
+</html>

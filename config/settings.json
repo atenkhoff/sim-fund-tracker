@@ -1,0 +1,21 @@
+{
+  "site_title": "SIM Fund Tracker",
+  "inception_date": "2026-11-19",
+  "benchmark": "^RUA",
+  "benchmark_label": "Russell 3000",
+  "history_period": "2y",
+  "site_url": "",
+  "sector_etfs": {
+    "Communication Services": "XLC",
+    "Consumer Discretionary": "XLY",
+    "Consumer Staples": "XLP",
+    "Energy": "XLE",
+    "Financials": "XLF",
+    "Health Care": "XLV",
+    "Industrials": "XLI",
+    "Information Technology": "XLK",
+    "Materials": "XLB",
+    "Real Estate": "XLRE",
+    "Utilities": "XLU"
+  }
+}
