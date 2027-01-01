@@ -437,7 +437,7 @@ def update_news(universe: list[dict], sym: dict, frames: dict, quotes_by_t: dict
             checked = prev.get("news_checked")
             stale = partial or (d >= (now - timedelta(days=3)).strftime("%Y-%m-%d")
                                 and (not checked or (now - datetime.fromisoformat(checked)).total_seconds() > 6 * 3600))
-            if (headlines is None or stale) and google_used < google_budget and not google_blocked:
+            if (not checked or stale) and google_used < google_budget and not google_blocked:
                 pool = list(news["items"].get(t, []))
                 try:
                     pool += google_news(name, t, mv["prev_date"], d)
