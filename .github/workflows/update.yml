@@ -31,6 +31,8 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main   # latest commit, not the (possibly older) one that triggered a queued run
 
       - uses: actions/setup-python@v5
         with:
@@ -62,8 +64,14 @@ jobs:
             echo "No data changes."
           else
             git commit -m "Update prices $(date -u +'%Y-%m-%d %H:%M UTC')"
-            git pull --rebase --autostash
-            git push
+            # If another run saved data meanwhile, keep this run's newer files on conflict.
+            for attempt in 1 2 3; do
+              git pull --rebase -X theirs && git push && break
+              echo "push attempt $attempt failed; retrying"
+              git rebase --abort 2>/dev/null || true
+              sleep 5
+            done
+            git status -sb | grep -q ahead && echo "::warning::Could not save new data to the repository; the next run will try again."
           fi
 
       - uses: actions/configure-pages@v5
