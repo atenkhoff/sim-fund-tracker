@@ -4,7 +4,7 @@ A free website for tracking the team's 62 stocks over the semester:
 
 - **Prices and history**: live-ish quotes (every 30 min in market hours), intraday and 2-year daily charts, returns over 1D/1W/1M/3M/6M/YTD/1Y and since inception (Nov 19, 2026), compared with the Russell 3000.
 - **Per-member views**: pick your name, or open your own link (`…/?m=Aidan`), and the whole site (tables, sectors, notes, alerts) shows only your assigned stocks.
-- **News and "why it moved"**: when a stock has an unusually large day (≥3%, and either ≥8% or 2.5× its normal daily swing), the site explains it automatically. It shows what the Russell 3000 and the stock's sector fund (XLK, XLE, …) did that day, whether the company had just reported earnings (EPS vs estimate), trading volume compared with normal, and the headlines from around that date, sorted by type (earnings, analyst rating, M&A, …) with lawsuit-advertising spam filtered out. You'll find it on each stock page, in **News**, in *Big moves this week* on the portfolio page, and in day-move alert emails. The News page also lists upcoming earnings dates.
+- **News and "why it moved"**: when a stock has an unusually large day (≥3%, and either ≥5% or 2.5× its normal daily swing), the site explains it automatically. It shows what the Russell 3000 and the stock's sector fund (XLK, XLE, …) did that day, whether the company had just reported earnings (EPS vs estimate), trading volume compared with normal, and the headlines from around that date, sorted by type (earnings, analyst rating, M&A, …) with lawsuit-advertising spam filtered out. You'll find it on each stock page, in **News**, in *Big moves this week* on the portfolio page, and in day-move alert emails. The News page also lists upcoming earnings dates.
 - **Sector views**: equal-weighted sector returns plus a heatmap of every stock.
 - **Notes**: tagged notes (thesis, earnings, news, valuation, risk) on each stock, shared with the team.
 - **Alerts**: price above/below, or a daily move of X%. They show on the site and are emailed.
@@ -62,7 +62,7 @@ The simplest free option is a Gmail account with an **App Password**: Google Acc
 Without these, triggered alerts still show on the site (red badge on **Alerts**); they just aren't emailed.
 
 ## Everyday use
-- **Your link**: choose your name under *Viewing*, then **Copy my link** and bookmark it.
+- **Your link**: choose your name under *Viewing*; the address bar then ends in `?m=YourName`. Bookmark that page.
 - **Reassign stocks / add or drop a ticker**: edit `config/universe.csv` on GitHub (pencil icon) and commit. The job reruns and the site updates in about 2 minutes.
 - **Inception date / benchmark**: `inception_date` and `benchmark` in `config/settings.json`. *Since inception* returns start from each stock's closing price on the inception date. The benchmark is the Russell 3000 index (Yahoo symbol `^RUA`); any Yahoo symbol works, e.g. `IWV` for the iShares ETF.
 - **Alerts** fire once, then turn off. Use **Re-arm** to watch again, or **Dismiss** to clear the badge.

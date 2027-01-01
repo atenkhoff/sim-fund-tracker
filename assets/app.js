@@ -278,7 +278,7 @@ function renderPortfolio(app) {
 
   app.innerHTML = `
     <div class="page-head"><h1>${esc(pageTitle())}</h1>
-      <span class="sub">${rows.length} stocks · ${sectorsHere.length} sector${sectorsHere.length === 1 ? "" : "s"}${S.member ? "" : ` · ${S.members.length} analysts`}</span></div>
+      <span class="sub">${rows.length} stocks · ${sectorsHere.length} sector${sectorsHere.length === 1 ? "" : "s"}</span></div>
     <div class="tiles">
       <div class="card tile"><div class="label">Average move today</div><div class="value">${delta(dayAvg)}</div>
         <div class="delta">${esc(benchName())} ${delta(S.bench?.change_pct)}</div></div>
@@ -859,10 +859,6 @@ document.addEventListener("submit", async (e) => {
 });
 
 $("#member-select").addEventListener("change", (e) => setMember(e.target.value));
-$("#copy-link").addEventListener("click", async () => {
-  try { await navigator.clipboard.writeText(location.href); toast(S.member ? `Copied ${S.member}’s link` : "Link copied"); }
-  catch { prompt("Copy this link:", location.href); }
-});
 addEventListener("hashchange", () => { S.search = ""; render(); scrollTo(0, 0); });
 
 // refresh prices every 5 minutes (skip while someone is typing)

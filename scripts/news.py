@@ -36,7 +36,7 @@ ET_TZ = ZoneInfo("America/New_York")
 UA = {"User-Agent": "Mozilla/5.0 (compatible; student-portfolio-tracker/1.0)"}
 
 MOVE_MIN = 0.03        # never flag a daily move under 3%
-MOVE_BIG = 0.08        # always flag 8%+
+MOVE_BIG = 0.05        # always flag 5%+
 MOVE_SIGMA = 2.5       # ...or 2.5x the stock's usual daily swing
 LOOKBACK_DAYS = 130    # trading days of moves to keep (~6 months)
 NEWS_KEEP_DAYS = 120
