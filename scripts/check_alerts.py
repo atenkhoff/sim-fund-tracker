@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import smtplib
 import sys
 from datetime import datetime, timezone
@@ -98,6 +99,15 @@ def main() -> int:
     if not (url and key):
         print("Supabase not configured; skipping alert check.")
         return 0
+    # A common mix-up is pasting the dashboard link instead of the project URL.
+    m = re.search(r"supabase\.com/dashboard/project/([a-z0-9]+)", url)
+    if m:
+        url = f"https://{m.group(1)}.supabase.co"
+        print(f"SUPABASE_URL is the dashboard link; using {url} instead. Please update the secret.")
+    if not re.match(r"^https://[a-z0-9-]+\.supabase\.co$", url):
+        print(f"SUPABASE_URL should look like https://<project-id>.supabase.co (got something else). "
+              "Fix the GitHub secret; skipping alert check.", file=sys.stderr)
+        return 1
 
     quotes = json.loads((ROOT / "data" / "quotes.json").read_text())
     by_ticker = {q["ticker"]: q for q in quotes["stocks"]}
@@ -110,8 +120,17 @@ def main() -> int:
     h = headers(key)
 
     r = requests.get(f"{rest}/alerts", headers=h, params={"active": "eq.true", "select": "*"}, timeout=30)
+    if r.status_code in (401, 403):
+        print("Supabase rejected SUPABASE_SECRET_KEY. Use the *secret* (service_role) key, not the "
+              "publishable one.", file=sys.stderr)
+        return 1
     r.raise_for_status()
-    alerts = r.json()
+    try:
+        alerts = r.json()
+    except ValueError:
+        print(f"Supabase didn't return data (HTTP {r.status_code}). Check SUPABASE_URL and that "
+              "supabase/schema.sql was run.", file=sys.stderr)
+        return 1
 
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")
     hits: dict[str, list[str]] = {}

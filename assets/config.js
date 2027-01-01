@@ -6,6 +6,6 @@
 //
 // While these are blank, notes and alerts are saved only in your own browser.
 window.TRACKER_CONFIG = {
-  supabaseUrl: "",
-  supabaseKey: "",
+  supabaseUrl: "https://kthcnbirwfekfbnoqahk.supabase.co",
+  supabaseKey: "sb_publishable_B3CT13qhja3YEKA-r9FYPg_8Y5XXyLC",
 };
