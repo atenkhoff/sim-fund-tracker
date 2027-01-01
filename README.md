@@ -9,7 +9,7 @@ A free website for tracking the team's 62 stocks over the semester:
 - **Notes**: tagged notes (thesis, earnings, news, valuation, risk) on each stock, shared with the team.
 - **Alerts**: price above/below, or a daily move of X%. They show on the site and are emailed.
 
-Everything runs on free tiers: **GitHub Pages** hosts the site, **GitHub Actions** fetches prices from Yahoo Finance (no API key needed), and **Supabase** stores notes and alerts.
+Everything runs on free tiers: **GitHub Pages** hosts the site, **GitHub Actions** fetches prices from Yahoo Finance, and **Supabase** stores notes and alerts.
 
 ```
 config/universe.csv     ← the 62 tickers, analyst, sector   (edit this to reassign stocks)
@@ -22,33 +22,7 @@ supabase/schema.sql     ← database tables for notes and alerts
 assets/                 ← the website (plain HTML/CSS/JS, no build step)
 ```
 
-## One-time setup (about 20 minutes)
-
-### 1. Put it on GitHub
-1. Create a free GitHub account, then a **new repository** (for example `sim-fund-tracker`). Public is simplest. Private works too if you have GitHub Pro, which is free with the GitHub Student Developer Pack.
-2. Upload this folder to it (GitHub Desktop, or `git init && git add . && git commit -m "first" && git push`).
-3. In the repo: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-4. **Actions** tab → *Update prices, check alerts, deploy site* → **Run workflow**. In about 2 minutes the site is live at `https://<your-username>.github.io/<repo-name>/`.
-5. Put that URL in `config/settings.json` → `"site_url"` so alert emails link back to the site.
-
-After that, prices update on their own every 30 minutes on weekdays while the market is open (GitHub sometimes runs scheduled jobs a few minutes late).
-
-### 2. Supabase (shared notes and alerts)
-Until you do this, notes and alerts are saved only in each person's own browser.
-
-1. Create a free project at [supabase.com](https://supabase.com).
-2. **SQL Editor → New query**: paste all of `supabase/schema.sql` → **Run**.
-3. **Project Settings → API keys**, then copy:
-   - the **Project URL** and the **publishable** key (older projects call it the *anon public* key) into `assets/config.js`;
-   - the **secret** key (older projects call it *service_role*). This one goes **only** into GitHub secrets (step 4), never into the website.
-4. In GitHub: **Settings → Secrets and variables → Actions → New repository secret**:
-   - `SUPABASE_URL`: the Project URL
-   - `SUPABASE_SECRET_KEY`: the secret key
-5. Add each member's email in Supabase: **Table Editor → member_emails → Insert row** (for example `Aidan` / `you@asu.edu`). The `member` value must match the name in `universe.csv`. These emails can't be read from the website.
-
-Free Supabase projects pause after a week without activity. The price job talks to Supabase every run, so in practice it stays awake.
-
-### 3. Email (optional, for alert emails)
+### Email (optional, for alert emails)
 The simplest free option is a Gmail account with an **App Password**: Google Account → Security → 2-Step Verification on → App passwords. Add these GitHub secrets:
 
 | Secret | Value |
@@ -61,18 +35,6 @@ The simplest free option is a Gmail account with an **App Password**: Google Acc
 
 Without these, triggered alerts still show on the site (red badge on **Alerts**); they just aren't emailed.
 
-## Everyday use
-- **Your link**: choose your name under *Viewing*; the address bar then ends in `?m=YourName`. Bookmark that page.
-- **Reassign stocks / add or drop a ticker**: edit `config/universe.csv` on GitHub (pencil icon) and commit. The job reruns and the site updates in about 2 minutes.
-- **Inception date / benchmark**: `inception_date` and `benchmark` in `config/settings.json`. *Since inception* returns start from each stock's closing price on the inception date. The benchmark is the Russell 3000 index (Yahoo symbol `^RUA`); any Yahoo symbol works, e.g. `IWV` for the iShares ETF.
-- **Alerts** fire once, then turn off. Use **Re-arm** to watch again, or **Dismiss** to clear the badge.
-
-## Run it on your own computer
-```bash
-pip install -r requirements.txt
-python scripts/update_data.py      # fetch prices into data/
-python -m http.server 8000         # then open http://localhost:8000
-```
 
 ## Good to know
 - Yahoo data is free but unofficial. Quotes can lag by up to ~15 minutes, and occasionally Yahoo rate-limits a run. When that happens the site keeps the last good data and lists the affected tickers at the bottom of the page.
