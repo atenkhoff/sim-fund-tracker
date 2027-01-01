@@ -58,7 +58,7 @@ const PERIODS = [
   { id: "1Y", label: "1Y", long: "1 year" },
   { id: "SEM", label: "Inception", long: "since inception" },
 ];
-const CHART_RANGES = ["1D", "1M", "3M", "6M", "YTD", "1Y", "2Y", "SEM"];
+const CHART_RANGES = ["1D", "1W", "1M", "3M", "6M", "YTD", "1Y", "2Y", "SEM"];
 const TAGS = ["note", "thesis", "earnings", "news", "valuation", "risk"];
 const KIND_LABEL = { above: "Price rises above", below: "Price falls below", day_up: "Up today by at least", day_down: "Down today by at least" };
 
@@ -145,14 +145,15 @@ async function getJSON(path) {
   return r.json();
 }
 async function loadPrices() {
-  const [quotes, hist, intra, news, moves] = await Promise.all([
+  const [quotes, hist, intra, news, moves, week] = await Promise.all([
     getJSON("data/quotes.json"), getJSON("data/history.json"),
     getJSON("data/intraday.json").catch(() => ({ t: [], price: {} })),
     getJSON("data/news.json").catch(() => ({ items: {} })),
     getJSON("data/moves.json").catch(() => ({ moves: {} })),
+    getJSON("data/week.json").catch(() => ({ t: [], price: {} })),
   ]);
   S.quotes = quotes; S.hist = hist; S.intra = intra; S.bench = quotes.benchmark;
-  S.news = news.items || {}; S.moves = moves.moves || {}; S.moveRule = moves.rule;
+  S.news = news.items || {}; S.moves = moves.moves || {}; S.moveRule = moves.rule; S.week = week;
   S.byT = Object.fromEntries(quotes.stocks.map((q) => [q.ticker, q]));
   if (S.bench) S.byT[S.bench.ticker] = S.bench;
   S.members = [...new Set(quotes.stocks.map((q) => q.member).filter(Boolean))].sort();
@@ -598,10 +599,16 @@ function renderStock(app, ticker) {
 
 function drawStockChart(q) {
   const id = S.chartRange;
-  const intraday = id === "1D";
-  let values = seriesFor(q, id);
+  const weekBars = id === "1W" && S.week?.t?.length && S.week.price?.[q.ticker];
+  const intraday = id === "1D" || weekBars;
+  let values = weekBars ? S.week.price[q.ticker].slice() : seriesFor(q, id);
   let labels, xTick, markers = [];
-  if (intraday) {
+  const etDay = (ms) => new Date(ms).toLocaleDateString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric" });
+  if (weekBars) {
+    const t = S.week.t;
+    labels = (i) => `${etDay(t[i])}, ${etTime(t[i])} ET`;
+    xTick = (i) => (t[i] ? etDay(t[i]) : "");
+  } else if (intraday) {
     const t = S.intra?.t || [];
     labels = (i) => `${fmtDateShort(S.intra.date)}, ${etTime(t[i])} ET`;
     xTick = (i) => (t[i] ? etTime(t[i]) : "");
@@ -617,10 +624,12 @@ function drawStockChart(q) {
   let yFmt = (v) => "$" + (v >= 1000 ? fmtNum(v, 0) : v.toFixed(v < 10 ? 2 : v < 100 ? 1 : 0)).replace(/\.0$/, "");
   let tipFmt = (v) => fmtPrice(v);
   if (S.compare && S.bench) {
-    const b = intraday ? (S.intra?.price?.[S.bench.ticker] || []).slice() : alignBench(q, id);
+    const b = weekBars ? (S.week.price[S.bench.ticker] || []).slice()
+      : intraday ? (S.intra?.price?.[S.bench.ticker] || []).slice() : alignBench(q, id);
     const idx = (vals, base) => vals.map((v) => (v == null || !base ? null : (v / base - 1) * 100));
     const firstOf = (vals) => vals.find((v) => v != null);
-    const sb = intraday ? q.prev_close : firstOf(values), bb = intraday ? S.bench.prev_close : firstOf(b);
+    const dayView = intraday && !weekBars;  // 1D compares against yesterday's close
+    const sb = dayView ? q.prev_close : firstOf(values), bb = dayView ? S.bench.prev_close : firstOf(b);
     series[0].values = idx(values, sb);
     series.push({ name: benchName(), color: cssVar("--series-2"), values: idx(b, bb) });
     yFmt = (v) => fmtPct(v, Math.abs(v) < 10 ? 1 : 0).replace(".0%", "%");

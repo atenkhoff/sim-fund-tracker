@@ -139,8 +139,8 @@ def build_history(symbols: list[str], period: str, old: dict) -> tuple[dict, dic
 
 
 # ---------------------------------------------------------------- intraday
-def build_intraday(symbols: list[str]) -> dict:
-    df = download(symbols, period="1d", interval="5m", prepost=False)
+def build_intraday(symbols: list[str], period: str = "1d", interval: str = "5m") -> dict:
+    df = download(symbols, period=period, interval=interval, prepost=False)
     out = {"date": None, "t": [], "price": {}}
     if df is None or df.empty:
         return out
@@ -154,7 +154,7 @@ def build_intraday(symbols: list[str]) -> dict:
         sub = frame_for(df, s, len(symbols))
         if sub is None or "Close" not in sub:
             continue
-        ser = sub["Close"].reindex(idx).ffill()  # fill skipped 5-min bars
+        ser = sub["Close"].reindex(idx).ffill()  # fill skipped bars
         if ser.notna().any():
             out["price"][s] = [num(v, 4) for v in ser]
     return out
@@ -237,6 +237,14 @@ def main() -> int:
         write_json(DATA / "intraday.json", intra)
     else:
         intra = read_json(DATA / "intraday.json", {"date": None, "t": [], "price": {}})
+
+    # last 5 trading days in 30-minute steps, for the 1W chart
+    week_sym = build_intraday(symbols, period="5d", interval="30m")
+    if week_sym["t"]:
+        write_json(DATA / "week.json", {
+            "t": week_sym["t"],
+            "price": {t: week_sym["price"][s] for t, s in sym.items() if s in week_sym["price"]},
+        })
 
     meta = refresh_meta(symbols, read_json(DATA / "meta.json", {}), {sym[t] for t in tickers})
     write_json(DATA / "meta.json", meta)
