@@ -71,7 +71,9 @@ jobs:
               git rebase --abort 2>/dev/null || true
               sleep 5
             done
-            git status -sb | grep -q ahead && echo "::warning::Could not save new data to the repository; the next run will try again."
+            if git status -sb | grep -q ahead; then
+              echo "::warning::Could not save new data to the repository; the next run will try again."
+            fi
           fi
 
       - uses: actions/configure-pages@v5
